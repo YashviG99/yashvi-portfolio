@@ -23,3 +23,10 @@
 - Dedicated project detail routes/pages and richer project gallery lightbox.
 - Country/browser analytics; the current privacy-conscious event table intentionally does not collect IP or browser fingerprint data.
 - End-to-end browser tests across real phones/tablets and assistive technologies.
+
+## Theme presets update
+- Added selectable portfolio design presets in Admin → Content Manager → Design & themes.
+- Presets: Current (default), Sawad-inspired, Tajmirul-inspired, and Aanand-inspired.
+- Theme selection is stored in the existing `portfolio_content` draft/published JSON, so it uses the current Supabase CMS workflow and does not require a database migration.
+- Theme 5 is intentionally reserved until the site reference is selected.
+- Theme presets retain the existing portfolio content and existing dark/light mode control.

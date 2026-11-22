@@ -1106,3 +1106,113 @@ button, a {
 .portfolio.theme-light .scroll-indicator {
   color: #69677a;
 }
+/* -------------------------------------------------------
+   PORTFOLIO DESIGN PRESETS (selected in Admin > Design & themes)
+   ------------------------------------------------------- */
+.portfolio.design-current { --portfolio-bg:#09090e; --portfolio-surface:#11111f; --portfolio-accent:#a78bfa; --portfolio-text:#f5f3fa; --portfolio-muted:#aaa7b5; --portfolio-border:#28243a; }
+
+/* Theme 2 — Sawad-inspired: bold, motion-led, high-contrast */
+.portfolio.design-sawad {
+  --portfolio-bg:#10100f; --portfolio-surface:#191a17; --portfolio-accent:#d8ff3e;
+  --portfolio-secondary:#a9cc20; --portfolio-text:#f5f5ef; --portfolio-muted:#b6b8aa;
+  --portfolio-border:rgba(216,255,62,.22); --portfolio-radius:8px;
+  background:var(--portfolio-bg); color:var(--portfolio-text);
+  background-image:radial-gradient(ellipse at 78% 8%,rgba(216,255,62,.12),transparent 30%),linear-gradient(180deg,#11120f,#10100f 55%,#151610);
+}
+.portfolio.design-sawad .ambient { opacity:.22; filter:blur(110px); background:#d8ff3e; }
+.portfolio.design-sawad .navbar { width:min(1240px,calc(100% - 72px)); border-bottom:1px solid rgba(216,255,62,.18); }
+.portfolio.design-sawad .brand { font-size:34px; letter-spacing:-2.5px; }
+.portfolio.design-sawad .brand span,.portfolio.design-sawad .gradient-text { color:#d8ff3e; background:none; }
+.portfolio.design-sawad .navbar nav a { color:#d0d1c7; font-weight:600; }
+.portfolio.design-sawad .navbar nav a:hover { color:#d8ff3e; }
+.portfolio.design-sawad .nav-resume { border:1px solid #d8ff3e; border-radius:4px; color:#d8ff3e; }
+.portfolio.design-sawad .hero { width:min(1240px,calc(100% - 72px)); min-height:650px; grid-template-columns:1.05fr .95fr; gap:36px; }
+.portfolio.design-sawad .hero h1 { font-size:clamp(54px,7vw,94px); line-height:.98; letter-spacing:-5px; text-transform:uppercase; }
+.portfolio.design-sawad .hero-intro { color:#d8ff3e; text-transform:uppercase; letter-spacing:2px; font-size:12px; font-weight:800; }
+.portfolio.design-sawad .availability { border:1px solid rgba(216,255,62,.4); color:#e5e8d9; border-radius:4px; }
+.portfolio.design-sawad .button-primary { background:#d8ff3e; color:#11120d; border-radius:4px; text-transform:uppercase; letter-spacing:.5px; }
+.portfolio.design-sawad .button-secondary { border-radius:4px; border-color:rgba(255,255,255,.3); }
+.portfolio.design-sawad .profile-card { border-radius:10px; border:1px solid rgba(216,255,62,.35); background:linear-gradient(145deg,#22251a,#141510); box-shadow:0 25px 80px rgba(0,0,0,.35); }
+.portfolio.design-sawad .profile-card-top { color:#d8ff3e; }
+.portfolio.design-sawad .profile-stats strong,.portfolio.design-sawad .section-heading h2 { color:#f5f5ef; }
+.portfolio.design-sawad .content-section { padding-top:76px; padding-bottom:76px; }
+.portfolio.design-sawad .section-heading h2 { font-size:clamp(34px,4vw,54px); text-transform:uppercase; letter-spacing:-2px; }
+.portfolio.design-sawad .eyebrow { color:#d8ff3e; letter-spacing:2px; }
+.portfolio.design-sawad .about-card,.portfolio.design-sawad .skill-card,.portfolio.design-sawad .project-card,.portfolio.design-sawad .contact-card { background:#191b16; border:1px solid rgba(216,255,62,.18); border-radius:8px; box-shadow:none; }
+.portfolio.design-sawad .skill-card:hover,.portfolio.design-sawad .project-card:hover { border-color:#d8ff3e; transform:translateY(-7px); }
+.portfolio.design-sawad .skill-list span,.portfolio.design-sawad .project-tags span,.portfolio.design-sawad .about-tags span { background:rgba(216,255,62,.09); color:#e3f5a2; border:1px solid rgba(216,255,62,.18); border-radius:3px; }
+.portfolio.design-sawad .timeline-dot,.portfolio.design-sawad .availability-dot { background:#d8ff3e; box-shadow:0 0 16px #d8ff3e; }
+.portfolio.design-sawad .footer { border-color:rgba(216,255,62,.2); }
+
+/* Theme 3 — Tajmirul-inspired: vivid developer portfolio, crisp cards */
+.portfolio.design-tajmirul {
+  --portfolio-bg:#101010; --portfolio-surface:#191919; --portfolio-accent:#c7ff4a;
+  --portfolio-secondary:#8fc72c; --portfolio-text:#f4f4f0; --portfolio-muted:#a5a59d;
+  --portfolio-border:#30322a; --portfolio-radius:14px;
+  background:radial-gradient(ellipse at 50% -12%,rgba(199,255,74,.12),transparent 38%),#101010;
+}
+.portfolio.design-tajmirul .ambient { background:#c7ff4a; opacity:.09; }
+.portfolio.design-tajmirul .navbar { border-bottom:1px solid #2b2d26; }
+.portfolio.design-tajmirul .brand span,.portfolio.design-tajmirul .gradient-text { color:#c7ff4a; background:none; }
+.portfolio.design-tajmirul .navbar nav a { color:#c4c4bc; }
+.portfolio.design-tajmirul .navbar nav a:hover { color:#c7ff4a; }
+.portfolio.design-tajmirul .nav-resume { background:#c7ff4a; color:#111; border-color:#c7ff4a; border-radius:7px; }
+.portfolio.design-tajmirul .hero { min-height:620px; gap:42px; }
+.portfolio.design-tajmirul .hero h1 { font-size:clamp(48px,6vw,78px); letter-spacing:-4px; line-height:1.02; }
+.portfolio.design-tajmirul .hero-intro,.portfolio.design-tajmirul .eyebrow { color:#c7ff4a; font-weight:700; }
+.portfolio.design-tajmirul .button-primary { background:#c7ff4a; color:#101010; border-radius:7px; }
+.portfolio.design-tajmirul .button-secondary { border-color:#55584a; border-radius:7px; }
+.portfolio.design-tajmirul .profile-card { background:linear-gradient(145deg,#20221b,#151611); border:1px solid #454b35; border-radius:16px; box-shadow:0 24px 65px rgba(0,0,0,.28); }
+.portfolio.design-tajmirul .profile-card-top { color:#c7ff4a; }
+.portfolio.design-tajmirul .content-section { padding-top:72px; padding-bottom:72px; }
+.portfolio.design-tajmirul .section-heading h2 { font-size:clamp(32px,4vw,48px); letter-spacing:-1.8px; }
+.portfolio.design-tajmirul .about-card,.portfolio.design-tajmirul .skill-card,.portfolio.design-tajmirul .project-card,.portfolio.design-tajmirul .contact-card { background:#191a17; border:1px solid #30332a; border-radius:14px; box-shadow:0 12px 35px rgba(0,0,0,.16); }
+.portfolio.design-tajmirul .project-card { overflow:hidden; }
+.portfolio.design-tajmirul .project-card:hover,.portfolio.design-tajmirul .skill-card:hover { border-color:#c7ff4a; transform:translateY(-6px); }
+.portfolio.design-tajmirul .skill-icon { color:#c7ff4a; }
+.portfolio.design-tajmirul .skill-list span,.portfolio.design-tajmirul .project-tags span,.portfolio.design-tajmirul .about-tags span { background:rgba(199,255,74,.08); color:#d8f5a0; border:1px solid rgba(199,255,74,.18); border-radius:6px; }
+.portfolio.design-tajmirul .timeline-dot { background:#c7ff4a; box-shadow:0 0 12px rgba(199,255,74,.55); }
+.portfolio.design-tajmirul .footer { border-color:#30332a; }
+
+/* Theme 4 — Aanand-inspired: warm editorial storytelling */
+.portfolio.design-aanand {
+  --portfolio-bg:#f2eee7; --portfolio-surface:#fbf9f4; --portfolio-accent:#315344;
+  --portfolio-secondary:#9b6d45; --portfolio-text:#20251f; --portfolio-muted:#686b62;
+  --portfolio-border:#d9d2c6; --portfolio-button-text:#fff; --portfolio-radius:5px;
+  background:#f2eee7; color:#20251f;
+}
+.portfolio.design-aanand .ambient { opacity:.04; }
+.portfolio.design-aanand .navbar { border-bottom:1px solid #d9d2c6; }
+.portfolio.design-aanand .brand,.portfolio.design-aanand .navbar nav a { color:#20251f; }
+.portfolio.design-aanand .brand span,.portfolio.design-aanand .gradient-text { color:#315344; background:none; }
+.portfolio.design-aanand .navbar nav a:hover { color:#9b6d45; }
+.portfolio.design-aanand .nav-resume { border:1px solid #315344; border-radius:3px; color:#315344; }
+.portfolio.design-aanand .hero { min-height:630px; grid-template-columns:1.1fr .9fr; gap:55px; }
+.portfolio.design-aanand .hero h1 { color:#20251f; font-family:Georgia,serif; font-size:clamp(48px,6vw,76px); font-weight:500; letter-spacing:-2.8px; line-height:1.02; }
+.portfolio.design-aanand .hero-intro,.portfolio.design-aanand .eyebrow { color:#315344; letter-spacing:1.5px; }
+.portfolio.design-aanand .hero-description,.portfolio.design-aanand .section-heading>p { color:#686b62; }
+.portfolio.design-aanand .availability { border:1px solid #c9c2b5; border-radius:3px; color:#315344; }
+.portfolio.design-aanand .button-primary { background:#315344; color:#fff; border-radius:3px; }
+.portfolio.design-aanand .button-secondary { border:1px solid #b9b2a6; color:#315344; border-radius:3px; }
+.portfolio.design-aanand .profile-card { background:#e8e1d5; border:1px solid #d1c8b9; border-radius:4px; box-shadow:12px 14px 0 #d9d2c6; color:#20251f; }
+.portfolio.design-aanand .profile-card-top,.portfolio.design-aanand .profile-stats span { color:#315344; }
+.portfolio.design-aanand .profile-divider { background:#c9c0b2; }
+.portfolio.design-aanand .profile-stats strong { color:#20251f; }
+.portfolio.design-aanand .content-section { padding-top:78px; padding-bottom:78px; }
+.portfolio.design-aanand .section-heading h2 { color:#20251f; font-family:Georgia,serif; font-size:clamp(34px,4vw,52px); font-weight:500; letter-spacing:-1.6px; }
+.portfolio.design-aanand .about-card,.portfolio.design-aanand .skill-card,.portfolio.design-aanand .project-card,.portfolio.design-aanand .contact-card { background:#fbf9f4; border:1px solid #d9d2c6; border-radius:4px; box-shadow:none; color:#20251f; }
+.portfolio.design-aanand .about-main,.portfolio.design-aanand .project-info h3,.portfolio.design-aanand .skill-card h3 { color:#20251f; }
+.portfolio.design-aanand .skill-list span,.portfolio.design-aanand .project-tags span,.portfolio.design-aanand .about-tags span { background:#e9eee8; color:#315344; border:1px solid #d1ddd2; border-radius:3px; }
+.portfolio.design-aanand .timeline-item,.portfolio.design-aanand .timeline-subtitle { color:#20251f; }
+.portfolio.design-aanand .timeline-dot { background:#315344; box-shadow:none; }
+.portfolio.design-aanand .footer { border-color:#d9d2c6; color:#686b62; }
+.portfolio.design-aanand .social-links a { color:#315344; }
+.portfolio.design-aanand .project-github { color:#315344; }
+
+@media (max-width: 760px) {
+  .portfolio.design-sawad .navbar,.portfolio.design-tajmirul .navbar,.portfolio.design-aanand .navbar { width:calc(100% - 32px); }
+  .portfolio.design-sawad .hero { width:calc(100% - 32px); }
+  .portfolio.design-sawad .hero h1 { letter-spacing:-2.5px; }
+  .portfolio.design-tajmirul .hero h1,.portfolio.design-aanand .hero h1 { letter-spacing:-2px; }
+  .portfolio.design-aanand .content-section,.portfolio.design-sawad .content-section,.portfolio.design-tajmirul .content-section { padding-top:48px; padding-bottom:48px; }
+}

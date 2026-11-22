@@ -432,20 +432,26 @@ function App() {
   };
 
   const appearance = siteContent.appearance || {};
+  const presetPalettes = {
+    sawad: { background: "#10100f", surface: "#191a17", accent: "#d8ff3e", secondary: "#a9cc20", text: "#f5f5ef", muted: "#b6b8aa", border: "#34382a", buttonText: "#11120d", font: "Space Grotesk" },
+    tajmirul: { background: "#101010", surface: "#191919", accent: "#c7ff4a", secondary: "#8fc72c", text: "#f4f4f0", muted: "#a5a59d", border: "#30322a", buttonText: "#101010", font: "Inter" },
+    aanand: { background: "#f2eee7", surface: "#fbf9f4", accent: "#315344", secondary: "#9b6d45", text: "#20251f", muted: "#686b62", border: "#d9d2c6", buttonText: "#ffffff", font: "Georgia" },
+  };
+  const palette = presetPalettes[appearance.theme] || appearance;
 
   const portfolioStyle = {
-    "--portfolio-bg": appearance.background || "#090912",
-    "--portfolio-surface": appearance.surface || "#11111f",
-    "--portfolio-accent": appearance.accent || "#8b5cf6",
-    "--portfolio-text": appearance.text || "#f5f3ff",
-    "--portfolio-font": appearance.font || "Inter",
+    "--portfolio-bg": palette.background || "#090912",
+    "--portfolio-surface": palette.surface || "#11111f",
+    "--portfolio-accent": palette.accent || "#8b5cf6",
+    "--portfolio-text": palette.text || "#f5f3ff",
+    "--portfolio-font": palette.font || "Inter",
     "--portfolio-base-size": `${appearance.baseSize || 16}px`,
     "--portfolio-content-width": `${appearance.contentWidth || 1160}px`,
     "--portfolio-section-spacing": `${appearance.sectionSpacing || 100}px`,
-    "--portfolio-muted": appearance.muted || "#a5a1b8",
-    "--portfolio-border": appearance.border || "#28243a",
-    "--portfolio-secondary": appearance.secondary || "#6d28d9",
-    "--portfolio-button-text": appearance.buttonText || "#ffffff",
+    "--portfolio-muted": palette.muted || "#a5a1b8",
+    "--portfolio-border": palette.border || "#28243a",
+    "--portfolio-secondary": palette.secondary || "#6d28d9",
+    "--portfolio-button-text": palette.buttonText || "#ffffff",
     "--portfolio-heading-size": `${appearance.headingSize || 56}px`,
     "--portfolio-radius": `${appearance.borderRadius || 18}px`,
     "--portfolio-button-radius": `${appearance.buttonRadius || 12}px`,
@@ -481,7 +487,7 @@ function App() {
 
   return (
     <div
-      className={`portfolio theme-${appearance.mode || "dark"}`}
+      className={`portfolio theme-${appearance.mode || "dark"} design-${appearance.theme || "current"}`}
       style={portfolioStyle}
     >
       <div className="ambient ambient-one" />
