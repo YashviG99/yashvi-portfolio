@@ -956,3 +956,153 @@ button, a {
 .avatar-placeholder:hover .profile-photo {
   transform: scale(1.05);
 }
+/* Portfolio Studio theme tokens */
+.portfolio { background: var(--portfolio-bg, #090912); color: var(--portfolio-text, #f5f3ff); font-family: var(--portfolio-font, Inter), sans-serif; font-size: var(--portfolio-base-size, 16px); }
+.portfolio .section-container { max-width: var(--portfolio-content-width, 1160px); }
+.portfolio .content-section { padding-top: calc(var(--portfolio-section-spacing, 100px) * .55); padding-bottom: calc(var(--portfolio-section-spacing, 100px) * .45); }
+.portfolio .gradient-text { color: var(--portfolio-accent, #8b5cf6); }
+.portfolio .project-card, .portfolio .about-card, .portfolio .skill-card { background-color: var(--portfolio-surface, #11111f); }
+.portfolio.theme-light { color: var(--portfolio-text, #211d2e); }
+.portfolio.theme-light .navbar { background: var(--portfolio-bg, #fff); }
+.portfolio.theme-light .project-card, .portfolio.theme-light .about-card, .portfolio.theme-light .skill-card, .portfolio.theme-light .profile-card { color: var(--portfolio-text, #211d2e); border-color: rgba(40,30,70,.15); }
+.project-cover { width: 100%; max-height: 230px; object-fit: cover; border-radius: 14px; margin: 14px 0; }
+.project-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+.project-actions .project-link { display:inline-flex; align-items:center; gap:6px; }
+
+/* Portfolio Studio theme tokens: apply design controls consistently */
+.portfolio { background:var(--portfolio-bg,#090912); color:var(--portfolio-text,#f5f3ff); font-family:var(--portfolio-font,Inter),sans-serif; font-size:var(--portfolio-base-size,16px); }
+.portfolio .section-container { max-width:var(--portfolio-content-width,1160px); }
+.portfolio .content-section { padding-top:calc(var(--portfolio-section-spacing,100px) * .55); padding-bottom:calc(var(--portfolio-section-spacing,100px) * .45); }
+.portfolio .about-card,.portfolio .skill-card,.portfolio .project-card,.portfolio .contact-card { background:var(--portfolio-surface,#11111f); border-color:var(--portfolio-border,#28243a); border-radius:var(--portfolio-radius,18px); }
+.portfolio .gradient-text,.portfolio .eyebrow,.portfolio .project-type { color:var(--portfolio-accent,#8b5cf6); }
+.portfolio .button-primary,.portfolio .project-link { background:var(--portfolio-accent,#8b5cf6); color:var(--portfolio-button-text,#fff); border-radius:var(--portfolio-button-radius,12px); }
+.portfolio .hero h1 { font-size:clamp(2.3rem,5vw,var(--portfolio-heading-size,56px)); }
+.portfolio p { color:var(--portfolio-muted,#a5a1b8); }
+.portfolio.theme-light { color-scheme:light; }
+.portfolio.theme-light .navbar,.portfolio.theme-light .about-card,.portfolio.theme-light .skill-card,.portfolio.theme-light .project-card,.portfolio.theme-light .contact-card { background:var(--portfolio-surface,#fff); color:var(--portfolio-text,#171326); border-color:var(--portfolio-border,#e4dff0); }
+.portfolio.theme-light .navbar nav a,.portfolio.theme-light .brand,.portfolio.theme-light .project-info h3,.portfolio.theme-light .timeline-item h3 { color:var(--portfolio-text,#171326); }
+.portfolio.theme-light .hero-description,.portfolio.theme-light .about-description,.portfolio.theme-light .project-info p,.portfolio.theme-light .timeline-item p { color:var(--portfolio-muted,#5b556b); }
+.custom-section-image { display:block; max-width:100%; max-height:520px; object-fit:cover; border-radius:var(--portfolio-radius,18px); margin:24px auto; }
+
+.portfolio .project-gallery-image { width:100%; max-height:240px; object-fit:cover; border-radius:12px; margin-top:12px; }
+.portfolio .custom-content-section { border-top:1px solid var(--portfolio-border,#28243a); }
+
+.portfolio-main{display:flex;flex-direction:column}.portfolio-main>section[hidden]{display:none!important}
+
+/* =================================
+   COMPLETE LIGHT MODE
+================================= */
+
+.portfolio.theme-light {
+  --portfolio-bg: #f8f8fc;
+  --portfolio-surface: #ffffff;
+  --portfolio-text: #191727;
+  --portfolio-muted: #69677a;
+  --portfolio-border: #e5e2ef;
+  --portfolio-accent: #7c3aed;
+  --portfolio-secondary: #6d28d9;
+  --portfolio-button-text: #ffffff;
+
+  background: var(--portfolio-bg) !important;
+  color: var(--portfolio-text) !important;
+}
+
+/* Main background */
+.portfolio.theme-light,
+.portfolio.theme-light .portfolio-main {
+  background-color: #f8f8fc;
+}
+
+/* Navbar */
+.portfolio.theme-light .navbar {
+  background: rgba(248, 248, 252, 0.95);
+  border-bottom-color: #e5e2ef;
+}
+
+/* Headings and text */
+.portfolio.theme-light h1,
+.portfolio.theme-light h2,
+.portfolio.theme-light h3,
+.portfolio.theme-light strong {
+  color: #191727;
+}
+
+.portfolio.theme-light p,
+.portfolio.theme-light .timeline-subtitle {
+  color: #69677a;
+}
+
+/* Cards */
+.portfolio.theme-light .about-card,
+.portfolio.theme-light .skill-card,
+.portfolio.theme-light .project-card,
+.portfolio.theme-light .contact-card,
+.portfolio.theme-light .profile-card {
+  background: #ffffff;
+  border-color: #e5e2ef;
+  color: #191727;
+  box-shadow: 0 8px 30px rgba(30, 20, 60, 0.05);
+}
+
+/* Skill tags and project tags */
+.portfolio.theme-light .skill-list span,
+.portfolio.theme-light .project-tags span,
+.portfolio.theme-light .about-tags span {
+  background: #f1edff;
+  border-color: #ded4ff;
+  color: #6334bd;
+}
+
+/* Navigation links */
+.portfolio.theme-light .navbar nav a,
+.portfolio.theme-light .brand {
+  color: #27233a;
+}
+
+/* Secondary buttons */
+.portfolio.theme-light .button-secondary,
+.portfolio.theme-light .nav-resume {
+  color: #29243b;
+  border-color: #ded9eb;
+  background: #ffffff;
+}
+
+/* Project buttons */
+.portfolio.theme-light .project-github {
+  color: #ffffff;
+}
+
+/* Timeline */
+.portfolio.theme-light .timeline-item {
+  color: #29243b;
+}
+
+.portfolio.theme-light .timeline-item p {
+  color: #69677a;
+}
+
+/* Footer */
+.portfolio.theme-light .footer {
+  border-top-color: #e5e2ef;
+  color: #69677a;
+}
+
+/* Contact and social links */
+.portfolio.theme-light .social-links a {
+  color: #51476a;
+}
+
+/* Floating decorative elements */
+.portfolio.theme-light .ambient {
+  opacity: 0.12;
+}
+
+/* Gradient text */
+.portfolio.theme-light .gradient-text {
+  color: #7c3aed;
+}
+
+/* Scroll indicator */
+.portfolio.theme-light .scroll-indicator {
+  color: #69677a;
+}

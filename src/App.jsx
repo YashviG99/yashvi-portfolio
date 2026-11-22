@@ -142,9 +142,150 @@ function App() {
 
   const [profileLoading, setProfileLoading] = useState(true);
 
-  // LOAD PUBLISHED WEBSITE CONTENT
+  // SEO SETTINGS
   useEffect(() => {
-    // Admin pages do not need public content fetching.
+    const seo = siteContent.seo || {};
+
+    if (seo.title) {
+      document.title = seo.title;
+    }
+
+    const setMeta = (name, value, property = false) => {
+      if (!value) return;
+
+      const selector = property
+        ? `meta[property="${name}"]`
+        : `meta[name="${name}"]`;
+
+      let node = document.head.querySelector(selector);
+
+      if (!node) {
+        node = document.createElement("meta");
+
+        if (property) {
+          node.setAttribute("property", name);
+        } else {
+          node.setAttribute("name", name);
+        }
+
+        document.head.appendChild(node);
+      }
+
+      node.setAttribute("content", value);
+    };
+
+    setMeta("description", seo.description);
+    setMeta("keywords", seo.keywords);
+    setMeta("og:title", seo.title, true);
+    setMeta("og:description", seo.description, true);
+    setMeta("og:image", seo.ogImage, true);
+
+    if (seo.favicon) {
+      let icon = document.querySelector("link[rel='icon']");
+
+      if (!icon) {
+        icon = document.createElement("link");
+        icon.rel = "icon";
+        document.head.appendChild(icon);
+      }
+
+      icon.href = seo.favicon;
+    }
+  }, [siteContent.seo]);
+
+  // PORTFOLIO STUDIO LIVE PREVIEW
+  useEffect(() => {
+    const receive = (event) => {
+      if (event.origin !== window.location.origin) return;
+
+      if (
+        event.data?.type === "portfolio-studio-preview" &&
+        event.data.content
+      ) {
+        setSiteContent(event.data.content);
+      }
+    };
+
+    window.addEventListener("message", receive);
+
+    return () => {
+      window.removeEventListener("message", receive);
+    };
+  }, []);
+
+  // VISITOR ANALYTICS
+  useEffect(() => {
+    if (currentPath.startsWith("/admin")) return;
+
+    const visitorKey = "ys_portfolio_visitor";
+
+    let visitorId = localStorage.getItem(visitorKey);
+
+    if (!visitorId) {
+      visitorId =
+        crypto.randomUUID?.() ||
+        `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
+      localStorage.setItem(visitorKey, visitorId);
+    }
+
+    const ua = navigator.userAgent;
+
+    const device_type = /tablet|ipad/i.test(ua)
+      ? "tablet"
+      : /mobile|android|iphone/i.test(ua)
+        ? "mobile"
+        : "desktop";
+
+    const log = async (event_type, target = null) => {
+      try {
+        await supabase
+          .from("portfolio_analytics_events")
+          .insert({
+            event_type,
+            page_path: location.pathname,
+            target,
+            visitor_id: visitorId,
+            device_type,
+            referrer: document.referrer
+              ? new URL(document.referrer).hostname
+              : null,
+          });
+      } catch {
+        // Analytics is optional.
+      }
+    };
+
+    log("page_view");
+
+    const clickHandler = (event) => {
+      const link = event.target.closest("a");
+
+      if (!link) return;
+
+      const href = link.getAttribute("href") || "";
+
+      if (/resume|\.pdf/i.test(href)) {
+        log("resume_download", href);
+      } else if (
+        /github|demo|project/i.test(href) ||
+        link.closest(".project-card")
+      ) {
+        log("project_click", href);
+      } else if (href.startsWith("mailto:")) {
+        log("contact_click", href);
+      }
+    };
+
+    document.addEventListener("click", clickHandler);
+
+    return () => {
+      document.removeEventListener("click", clickHandler);
+    };
+  }, [currentPath]);
+
+  // LOAD PUBLISHED PROFILE AND WEBSITE CONTENT
+  useEffect(() => {
     if (currentPath.startsWith("/admin")) {
       setProfileLoading(false);
       return;
@@ -152,7 +293,6 @@ function App() {
 
     let isActive = true;
 
-    // LOAD PROFILE
     const loadPublishedProfile = async () => {
       try {
         const { data, error } = await supabase
@@ -188,7 +328,6 @@ function App() {
       }
     };
 
-    // LOAD PUBLISHED WEBSITE CONTENT
     const loadPublishedContent = async () => {
       try {
         const { data, error } = await supabase
@@ -247,8 +386,71 @@ function App() {
     return <ContentManager />;
   }
 
-  // HERO CONTENT WITH DEFAULT FALLBACKS
+  // HERO AND WEBSITE CONTENT
   const hero = siteContent.hero || {};
+
+  const publicResumeUrl =
+    siteContent.assets?.resumeUrl || profile.resume;
+
+  const publicProfileImageUrl =
+    siteContent.assets?.profileImageUrl || "/profile.jpeg";
+
+  const liveSkills = (siteContent.skills || skills).map((group) => ({
+    ...group,
+    icon:
+      typeof group.icon === "string"
+        ? ({
+            Languages: Code2,
+            Backend: Terminal,
+            Frontend: Layers3,
+            "Database & Tools": Database,
+          }[group.icon] || Code2)
+        : group.icon || Code2,
+  }));
+
+  const liveProjects = siteContent.projects || projects;
+
+  const liveExperience = siteContent.experience || null;
+
+  const aboutContent = siteContent.about || {};
+
+  const contactContent = siteContent.contact || {};
+
+  const footerContent = siteContent.footer || {};
+
+  const visibleSections = siteContent.sections || [];
+
+  const sectionVisible = (id) =>
+    visibleSections.find((item) => item.id === id)?.visible !== false;
+
+  const sectionOrder = (id) => {
+    const index = visibleSections.findIndex(
+      (item) => item.id === id
+    );
+
+    return index < 0 ? 100 : index;
+  };
+
+  const appearance = siteContent.appearance || {};
+
+  const portfolioStyle = {
+    "--portfolio-bg": appearance.background || "#090912",
+    "--portfolio-surface": appearance.surface || "#11111f",
+    "--portfolio-accent": appearance.accent || "#8b5cf6",
+    "--portfolio-text": appearance.text || "#f5f3ff",
+    "--portfolio-font": appearance.font || "Inter",
+    "--portfolio-base-size": `${appearance.baseSize || 16}px`,
+    "--portfolio-content-width": `${appearance.contentWidth || 1160}px`,
+    "--portfolio-section-spacing": `${appearance.sectionSpacing || 100}px`,
+    "--portfolio-muted": appearance.muted || "#a5a1b8",
+    "--portfolio-border": appearance.border || "#28243a",
+    "--portfolio-secondary": appearance.secondary || "#6d28d9",
+    "--portfolio-button-text": appearance.buttonText || "#ffffff",
+    "--portfolio-heading-size": `${appearance.headingSize || 56}px`,
+    "--portfolio-radius": `${appearance.borderRadius || 18}px`,
+    "--portfolio-button-radius": `${appearance.buttonRadius || 12}px`,
+    "--portfolio-animation-duration": `${appearance.animationDuration || 0.65}s`,
+  };
 
   const heroIntroduction =
     hero.intro ||
@@ -278,7 +480,10 @@ function App() {
   }
 
   return (
-    <div className="portfolio">
+    <div
+      className={`portfolio theme-${appearance.mode || "dark"}`}
+      style={portfolioStyle}
+    >
       <div className="ambient ambient-one" />
       <div className="ambient ambient-two" />
 
@@ -293,14 +498,21 @@ function App() {
           <a href="#skills">Skills</a>
           <a href="#projects">Projects</a>
           <a href="#experience">Journey</a>
-          <a href="#contact">Contact</a>
+
+          {siteContent.education?.length > 0 && (
+            <a href="#education">Education</a>
+          )}
+
+          {siteContent.certifications?.length > 0 && (
+            <a href="#certifications">Certifications</a>
+          )}
         </nav>
 
         {/* RESUME OPTIONS */}
         <div className="resume-actions">
           <a
             className="nav-resume"
-            href={profile.resume}
+            href={publicResumeUrl}
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -310,7 +522,7 @@ function App() {
 
           <a
             className="nav-resume download-resume"
-            href={profile.resume}
+            href={publicResumeUrl}
             download="Yashvi_Gheewala_Resume.pdf"
           >
             <Download size={15} />
@@ -319,7 +531,7 @@ function App() {
         </div>
       </header>
 
-      <main>
+      <main className="portfolio-main">
         {/* HERO */}
         <section
           className="hero section-container"
@@ -341,7 +553,6 @@ function App() {
           >
             <div className="availability">
               <span className="availability-dot" />
-
               {heroAvailability}
             </div>
 
@@ -423,24 +634,19 @@ function App() {
             <div className="profile-card">
               <div className="profile-card-top">
                 <span className="card-indicator" />
-
                 <span>DEVELOPER PROFILE</span>
-
-                <span className="card-menu">
-                  •••
-                </span>
+                <span className="card-menu">•••</span>
               </div>
 
               <div className="avatar-placeholder">
                 <img
-                  src="/profile.jpeg"
+                  src={publicProfileImageUrl}
                   alt="Yashvi Gheewala"
                   className="profile-photo"
                 />
               </div>
 
               <h3>{profile.name}</h3>
-
               <p>{profile.role}</p>
 
               <div className="profile-divider" />
@@ -481,18 +687,25 @@ function App() {
         <section
           className="section-container content-section"
           id="about"
+          style={{ order: sectionOrder("about") }}
+          hidden={!sectionVisible("about")}
         >
           <SectionHeading
-            eyebrow="A LITTLE ABOUT ME"
+            eyebrow={aboutContent.eyebrow || "A LITTLE ABOUT ME"}
             title={
-              <>
-                Curious mind.{" "}
-                <span className="gradient-text">
-                  Builder's mindset.
-                </span>
-              </>
+              aboutContent.title || (
+                <>
+                  Curious mind.{" "}
+                  <span className="gradient-text">
+                    Builder's mindset.
+                  </span>
+                </>
+              )
             }
-            description="A little context about the person behind the code."
+            description={
+              aboutContent.description ||
+              "A little context about the person behind the code."
+            }
           />
 
           <motion.div
@@ -504,28 +717,28 @@ function App() {
               once: true,
             }}
           >
-            <div className="about-mark">
-              “
-            </div>
+            <div className="about-mark">“</div>
 
             <div>
               <p className="about-main">
-                {profile.about}
+                {aboutContent.body || profile.about}
               </p>
 
               <p className="about-description">
-                My interests include backend development,
-                application architecture, data structures and
-                building products that solve meaningful problems.
-                I enjoy learning by experimenting, collaborating
-                with teams and continuously improving my
-                engineering skills.
+                {aboutContent.extra ||
+                  "My interests include backend development, application architecture, data structures and building products that solve meaningful problems."}
               </p>
 
               <div className="about-tags">
-                <span>Problem Solver</span>
-                <span>Team Collaborator</span>
-                <span>Continuous Learner</span>
+                {(
+                  aboutContent.tags || [
+                    "Problem Solver",
+                    "Team Collaborator",
+                    "Continuous Learner",
+                  ]
+                ).map((tag) => (
+                  <span key={tag}>{tag}</span>
+                ))}
               </div>
             </div>
           </motion.div>
@@ -535,9 +748,11 @@ function App() {
         <section
           className="section-container content-section"
           id="skills"
+          style={{ order: sectionOrder("skills") }}
+          hidden={!sectionVisible("skills")}
         >
           <SectionHeading
-            eyebrow="MY TOOLKIT"
+            eyebrow={siteContent.skillsHeading?.eyebrow || "MY TOOLKIT"}
             title={
               <>
                 Technologies I{" "}
@@ -550,7 +765,7 @@ function App() {
           />
 
           <div className="skills-grid">
-            {skills.map((group, index) => {
+            {liveSkills.map((group, index) => {
               const Icon = group.icon;
 
               return (
@@ -590,9 +805,11 @@ function App() {
         <section
           className="section-container content-section"
           id="projects"
+          style={{ order: sectionOrder("projects") }}
+          hidden={!sectionVisible("projects")}
         >
           <SectionHeading
-            eyebrow="SELECTED WORK"
+            eyebrow={siteContent.projectsHeading?.eyebrow || "SELECTED WORK"}
             title={
               <>
                 Ideas brought to{" "}
@@ -601,14 +818,17 @@ function App() {
                 </span>
               </>
             }
-            description="A selection of projects that reflect my interests and engineering journey."
+            description={
+              siteContent.projectsHeading?.description ||
+              "A selection of projects that reflect my interests and engineering journey."
+            }
           />
 
           <div className="projects-list">
-            {projects.map((project, index) => (
+            {liveProjects.map((project, index) => (
               <motion.article
-                className={`project-card ${project.accent}`}
-                key={project.number}
+                className={`project-card ${project.accent || ""}`}
+                key={project.id || project.name || project.number}
                 variants={reveal}
                 initial="hidden"
                 whileInView="visible"
@@ -620,7 +840,8 @@ function App() {
                 }}
               >
                 <span className="project-number">
-                  {project.number}
+                  {project.number ||
+                    String(index + 1).padStart(2, "0")}
                 </span>
 
                 <div className="project-info">
@@ -633,7 +854,7 @@ function App() {
                   <p>{project.description}</p>
 
                   <div className="project-tags">
-                    {project.tags.map((tag) => (
+                    {(project.tags || []).map((tag) => (
                       <span key={tag}>
                         {tag}
                       </span>
@@ -641,15 +862,85 @@ function App() {
                   </div>
                 </div>
 
-                <a
-                  href={project.github}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="project-link"
-                  aria-label={`View ${project.name} on GitHub`}
-                >
-                  <ArrowUpRight size={22} />
-                </a>
+                {project.image && (
+                  <img
+                    className="project-cover"
+                    src={project.image}
+                    alt={`${project.name} preview`}
+                    loading="lazy"
+                  />
+                )}
+
+                {Array.isArray(project.gallery) &&
+                  project.gallery
+                    .filter(Boolean)
+                    .map((src, i) => (
+                      <img
+                        className="project-gallery-image"
+                        key={`${project.name}-gallery-${i}`}
+                        src={src}
+                        alt={`${project.name} screenshot ${i + 1}`}
+                        loading="lazy"
+                      />
+                    ))}
+
+                {/* PROJECT ACTIONS */}
+                <div className="project-actions">
+                  {project.github && (
+                    <a
+                      href={project.github}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="project-github"
+                      aria-label="View project on GitHub"
+                      title="View on GitHub"
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="21"
+                        height="21"
+                        viewBox="0 0 24 24"
+                        fill="currentColor"
+                        aria-hidden="true"
+                      >
+                       <path d="M12 .8a11.2 11.2 0 0 0-3.54 21.82c.56.1.77-.24.77-.54v-2.1c-3.13.68-3.79-1.33-3.79-1.33-.5-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.12.08 1.71 1.15 1.71 1.15 1 1.7 2.62 1.21 3.26.93.1-.72.39-1.21.71-1.49-2.5-.28-5.13-1.25-5.13-5.57 0-1.23.44-2.23 1.16-3.02-.12-.28-.5-1.43.11-2.98 0 0 .95-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.55.23 2.7.12 2.98.72.79 1.15 1.79 1.15 3.02 0 4.33-2.63 5.28-5.14 5.56.4.35.76 1.03.76 2.08v3.1c0 .3.2.65.78.54A11.2 11.2 0 0 0 12 .8Z" />
+                      </svg>
+                    </a>
+                  )}
+
+                  {project.liveDemo && (
+                    <a
+                      href={project.liveDemo}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="project-link"
+                    >
+                      Live demo <ArrowUpRight size={17} />
+                    </a>
+                  )}
+
+                  {project.documentation && (
+                    <a
+                      href={project.documentation}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="project-link"
+                    >
+                      Details <ArrowUpRight size={17} />
+                    </a>
+                  )}
+
+                  {project.video && (
+                    <a
+                      href={project.video}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="project-link"
+                    >
+                      Video <ArrowUpRight size={17} />
+                    </a>
+                  )}
+                </div>
               </motion.article>
             ))}
           </div>
@@ -659,6 +950,8 @@ function App() {
         <section
           className="section-container content-section"
           id="experience"
+          style={{ order: sectionOrder("experience") }}
+          hidden={!sectionVisible("experience")}
         >
           <SectionHeading
             eyebrow="MY JOURNEY"
@@ -674,72 +967,257 @@ function App() {
           />
 
           <div className="timeline">
-            <motion.div
-              className="timeline-item"
-              variants={reveal}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{
-                once: true,
-              }}
-            >
-              <div className="timeline-dot" />
+            {(
+              liveExperience || [
+                {
+                  date: "2026 — PRESENT",
+                  title: "GirlScript Summer of Code",
+                  subtitle: "Open-source contributor",
+                  description:
+                    "Contributing to open-source projects and learning through collaborative development.",
+                },
+                {
+                  date: "2024 — 2028",
+                  title: "B.Tech — Information Technology",
+                  subtitle:
+                    "Dr. D. Y. Patil College of Engineering, Akurdi, Pune",
+                  description:
+                    "Building a foundation in computer science, software engineering and problem-solving.",
+                },
+              ]
+            ).map((item, index) => (
+              <motion.div
+                className="timeline-item"
+                key={`${item.title}-${index}`}
+                variants={reveal}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{
+                  once: true,
+                }}
+              >
+                <div className="timeline-dot" />
 
-              <span className="timeline-date">
-                2026 — PRESENT
-              </span>
+                <span className="timeline-date">
+                  {item.date}
+                </span>
 
-              <h3>GirlScript Summer of Code</h3>
+                <h3>{item.title}</h3>
 
-              <p className="timeline-subtitle">
-                Open-source contributor
-              </p>
+                <p className="timeline-subtitle">
+                  {item.subtitle}
+                </p>
 
-              <p>
-                Contributing to open-source projects and
-                learning through collaborative development.
-              </p>
-            </motion.div>
-
-            <motion.div
-              className="timeline-item"
-              variants={reveal}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{
-                once: true,
-              }}
-            >
-              <div className="timeline-dot" />
-
-              <span className="timeline-date">
-                2024 — 2028
-              </span>
-
-              <h3>
-                B.Tech — Information Technology
-              </h3>
-
-              <p className="timeline-subtitle">
-                Dr. D. Y. Patil College of Engineering,
-                Akurdi, Pune
-              </p>
-
-              <p>
-                Building a foundation in computer science,
-                software engineering and problem-solving.
-              </p>
-            </motion.div>
+                <p>{item.description}</p>
+              </motion.div>
+            ))}
           </div>
         </section>
+
+        {/* EDUCATION */}
+        {(siteContent.education || []).length > 0 && (
+          <section
+            className="section-container content-section"
+            id="education"
+            style={{ order: sectionOrder("education") }}
+            hidden={!sectionVisible("education")}
+          >
+            <SectionHeading
+              eyebrow="EDUCATION"
+              title={
+                <>
+                  Academic{" "}
+                  <span className="gradient-text">
+                    background.
+                  </span>
+                </>
+              }
+              description="Learning foundations and academic milestones."
+            />
+
+            <div className="timeline">
+              {siteContent.education.map((item, index) => (
+                <motion.div
+                  className="timeline-item"
+                  key={`${item.title}-${index}`}
+                  variants={reveal}
+                  initial="hidden"
+                  whileInView="visible"
+                  viewport={{
+                    once: true,
+                  }}
+                >
+                  <div className="timeline-dot" />
+
+                  <span className="timeline-date">
+                    {item.date}
+                  </span>
+
+                  <h3>{item.title}</h3>
+
+                  <p className="timeline-subtitle">
+                    {item.subtitle}
+                  </p>
+
+                  <p>{item.description}</p>
+                </motion.div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* CERTIFICATIONS */}
+        {(siteContent.certifications || []).length > 0 && (
+          <section
+            className="section-container content-section"
+            id="certifications"
+            style={{ order: sectionOrder("certifications") }}
+            hidden={!sectionVisible("certifications")}
+          >
+            <SectionHeading
+              eyebrow="CERTIFICATIONS"
+              title={
+                <>
+                  Learning &{" "}
+                  <span className="gradient-text">
+                    recognition.
+                  </span>
+                </>
+              }
+              description="Courses, credentials and professional development."
+            />
+
+            <div className="skills-grid">
+              {siteContent.certifications.map((item, index) => (
+                <article
+                  className="skill-card"
+                  key={`${item.title}-${index}`}
+                >
+                  <h3>{item.title}</h3>
+
+                  <p>
+                    {item.issuer}{" "}
+                    {item.date ? `· ${item.date}` : ""}
+                  </p>
+
+                  {item.url && (
+                    <a
+                      className="project-link"
+                      href={item.url}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      View credential <ArrowUpRight size={16} />
+                    </a>
+                  )}
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* ACHIEVEMENTS */}
+        {(siteContent.achievements || []).length > 0 && (
+          <section
+            className="section-container content-section"
+            id="achievements"
+            style={{ order: sectionOrder("achievements") }}
+            hidden={!sectionVisible("achievements")}
+          >
+            <SectionHeading
+              eyebrow="ACHIEVEMENTS"
+              title={
+                <>
+                  Milestones &{" "}
+                  <span className="gradient-text">
+                    highlights.
+                  </span>
+                </>
+              }
+              description="Selected accomplishments and recognitions."
+            />
+
+            <div className="timeline">
+              {siteContent.achievements.map((item, index) => (
+                <div
+                  className="timeline-item"
+                  key={`${item.title}-${index}`}
+                >
+                  <span className="timeline-date">
+                    {item.date}
+                  </span>
+
+                  <h3>{item.title}</h3>
+
+                  <p>{item.description}</p>
+
+                  {item.url && (
+                    <a
+                      href={item.url}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Learn more
+                    </a>
+                  )}
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* CUSTOM SECTIONS */}
+        {(siteContent.customSections || [])
+          .filter((section) => section.visible !== false)
+          .map((section, index) => (
+            <section
+              className="section-container content-section custom-content-section"
+              id={`custom-${section.id || index}`}
+              style={{
+                order: sectionOrder(
+                  section.id || `custom-${index}`
+                ),
+              }}
+              key={section.id || index}
+            >
+              <SectionHeading
+                eyebrow={section.eyebrow || "MORE"}
+                title={section.title || "More about me"}
+                description={section.body || ""}
+              />
+
+              {section.image && (
+                <img
+                  className="custom-section-image"
+                  src={section.image}
+                  alt={section.title || "Portfolio section"}
+                  loading="lazy"
+                />
+              )}
+
+              {section.buttonText && section.buttonUrl && (
+                <a
+                  className="button-primary"
+                  href={section.buttonUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {section.buttonText}
+                  <ArrowUpRight size={17} />
+                </a>
+              )}
+            </section>
+          ))}
 
         {/* CONTACT */}
         <section
           className="section-container content-section contact-section"
           id="contact"
+          style={{ order: sectionOrder("contact") }}
+          hidden={!sectionVisible("contact")}
         >
           <SectionHeading
-            eyebrow="LET'S CONNECT"
+            eyebrow={contactContent.eyebrow || "LET'S CONNECT"}
             title={
               <>
                 Have an idea? Let's{" "}
@@ -748,7 +1226,10 @@ function App() {
                 </span>
               </>
             }
-            description="I'm open to meaningful opportunities, collaborations and conversations about technology."
+            description={
+              contactContent.description ||
+              "I'm open to meaningful opportunities, collaborations and conversations about technology."
+            }
           />
 
           <motion.div
@@ -761,14 +1242,15 @@ function App() {
             }}
           >
             <p>
-              Have a project, opportunity or just want to say hello?
+              {contactContent.message ||
+                "Have a project, opportunity or just want to say hello?"}
             </p>
 
             <a
               href={`mailto:${profile.email}`}
               className="button-primary contact-button"
             >
-              Get in touch
+              {contactContent.button || "Get in touch"}
               <ArrowUpRight size={18} />
             </a>
           </motion.div>
@@ -779,7 +1261,16 @@ function App() {
               target="_blank"
               rel="noreferrer"
             >
-              <Code2 size={18} />
+              <svg
+               xmlns="http://www.w3.org/2000/svg"
+               width="18"
+               height="18"
+               viewBox="0 0 24 24"
+               fill="currentColor"
+               aria-hidden="true"
+              >
+               <path d="M12 .8a11.2 11.2 0 0 0-3.54 21.82c.56.1.77-.24.77-.54v-2.1c-3.13.68-3.79-1.33-3.79-1.33-.5-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.12.08 1.71 1.15 1.71 1.15 1 1.7 2.62 1.21 3.26.93.1-.72.39-1.21.71-1.49-2.5-.28-5.13-1.25-5.13-5.57 0-1.23.44-2.23 1.16-3.02-.12-.28-.5-1.43.11-2.98 0 0 .95-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.55.23 2.7.12 2.98.72.79 1.15 1.79 1.15 3.02 0 4.33-2.63 5.28-5.14 5.56.4.35.76 1.03.76 2.08v3.1c0 .3.2.65.78.54A11.2 11.2 0 0 0 12 .8Z" />
+              </svg>
               GitHub
             </a>
 
@@ -807,11 +1298,15 @@ function App() {
         </a>
 
         <p>
-          Designed & built with care by {profile.name}.
+          {footerContent.text ||
+            `Designed & built with care by ${profile.name}.`}{" "}
+          {footerContent.copyright && (
+            <span>{footerContent.copyright}</span>
+          )}
         </p>
 
         <a href="#home" className="back-top">
-          BACK TO TOP ↑
+          {footerContent.backToTop || "BACK TO TOP ↑"}
         </a>
       </footer>
     </div>
